@@ -6,7 +6,7 @@ from datetime import datetime
 
 API_KEY = "de64d58e426c61c650ff714ae6103394"
 
-cities = ["Budapest", "London", "Berlin"]
+cities = ["Budapest", "London", "Berlin", "Bucharest", "Prague"]
 
 folder = f"data/raw/{datetime.now().strftime('%Y-%m-%d')}"
 os.makedirs(folder, exist_ok=True)
