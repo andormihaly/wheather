@@ -3,13 +3,27 @@ import json
 import os
 
 from datetime import datetime
+from azure.identity import DefaultAzureCredential
+from azure.storage.blob import BlobServiceClient
+from azure.keyvault.secrets import SecretClient
 
-API_KEY = "de64d58e426c61c650ff714ae6103394"
+KEY_VAULT_URL = "https://andorskv.vault.azure.net/"
+SECRET_NAME = "openweather-api-key"
+
+credential = DefaultAzureCredential()
+
+secret_client = SecretClient(vault_url=KEY_VAULT_URL, credential=credential)
+
+API_KEY = secret_client.get_secret(SECRET_NAME).value
+
+CONNECTION_STRING = secret_client.get_secret("wheatherstoragekey").value
+
+CONTAINER_NAME="raw"
+blob_service_client = BlobServiceClient.from_connection_string(CONNECTION_STRING)
+
+container_client = blob_service_client.get_container_client(CONTAINER_NAME)
 
 cities = ["Budapest", "London", "Berlin", "Bucharest", "Prague"]
-
-folder = f"data/raw/{datetime.now().strftime('%Y-%m-%d')}"
-os.makedirs(folder, exist_ok=True)
 
 for city in cities:
     url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={API_KEY}&units=metric"
@@ -17,7 +31,13 @@ for city in cities:
     data = response.json()
 
     timestamp = datetime.now().strftime('%H-%M-%S')
-    filename = f"{folder}/{city.lower()}_{timestamp}.json"
     
-    with open(filename, "w") as f:
-        json.dump(data, f, indent=2)
+    date_folder = datetime.now().strftime('%Y-%m-%d')
+
+    blob_name = f"{date_folder}/{city.lower()}_{timestamp}.json"
+
+    container_client.upload_blob(
+    name=blob_name,
+    data=json.dumps(data, indent=2),
+    overwrite=True
+    ) 
