@@ -1,4 +1,6 @@
 # Databricks notebook source
+from pyspark.sql.functions import col
+from pyspark.sql.functions import from_unixtime, to_timestamp
 
 storage_account_name = "andorswheatherstorage"
 
@@ -14,15 +16,15 @@ spark.conf.set(
         storage_account_key
     )
 # 3. Path
-path = f"wasbs://raw@"+storage_account_name+".blob.core.windows.net/"
-
+raw_path = f"wasbs://raw@"+storage_account_name+".blob.core.windows.net/"
+clean_path = f"wasbs://clean@{storage_account_name}.blob.core.windows.net/weather"
 # 4. Read
 try:
     df = (
         spark.read
         .option("recursiveFileLookup", "true")
         .option("multiline", "true")
-        .json(path)
+        .json(raw_path)
         .cache()
         )
 except Exception as e:
@@ -30,5 +32,28 @@ except Exception as e:
     dbutils.notebook.exit("Storage Reading Issue. Execution is stopped!")
 
 # 5. Output
-df.show()
-df.printSchema()
+
+clean_df = df.select(
+    col("name").alias("city"),
+    col("main.temp").cast("double").alias("temperature"),
+    col("dt").cast("long").alias("observation_timestamp")
+)
+clean_df = clean_df.filter(
+    col("city").isNotNull() &
+    col("temperature").isNotNull() &
+    col("observation_timestamp").isNotNull()
+)
+
+clean_df = clean_df.withColumn(
+    "observation_time",
+    to_timestamp(from_unixtime(col("observation_timestamp")))
+).drop("observation_timestamp")
+
+#clean_df.coalesce(1).write.mode("append").json(clean_path)
+clean_df.coalesce(1).write.mode("append").parquet(clean_path)
+
+# 6. Test if writing could be read
+#dbutils.fs.ls(clean_path)
+#spark.read.json(clean_path).show()
+parquet_df = spark.read.parquet(clean_path)
+parquet_df.show()
