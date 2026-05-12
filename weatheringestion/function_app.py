@@ -25,7 +25,7 @@ def ingest_weather(req: func.HttpRequest) -> func.HttpResponse:
     API_KEY = secret_client.get_secret(SECRET_NAME).value
 
     CONNECTION_STRING = secret_client.get_secret(
-        "weatherstorageccesskey"
+        "weatherstorageconnectionstring"
     ).value
 
     CONTAINER_NAME = "raw"
