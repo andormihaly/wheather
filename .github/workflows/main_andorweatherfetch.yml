@@ -86,7 +86,5 @@ jobs:
           app-name: 'andorweatherfetch'
           slot-name: 'Production'
           package: release.zip
-          respect-funcignore: false
-          scm-do-build-during-deployment: true
-          enable-oryx-build: true
+          remote-build: true
           
