@@ -65,11 +65,13 @@ jobs:
         with:
           name: python-app
 
-      - name: Unzip artifact for deployment
+      - name: Verify downloaded artifact
         run: |
-          unzip release.zip
-          rm release.zip
-        
+          pwd
+          ls -la
+          unzip -l release.zip | head -50
+          unzip -l release.zip | grep host.json
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -83,5 +85,5 @@ jobs:
         with:
           app-name: 'andorweatherfetch'
           slot-name: 'Production'
-          package: .
+          package: release.zip
           
