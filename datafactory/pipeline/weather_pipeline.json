@@ -1,0 +1,78 @@
+{
+	"name": "weather_pipeline",
+	"properties": {
+		"activities": [
+			{
+				"name": "clean_weather_data",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/01_clean_weather_data"
+				},
+				"linkedServiceName": {
+					"referenceName": "weatherAzureDatabricksService",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "aggregate_weather_data",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "clean_weather_data",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/02_aggregate_weather_data"
+				},
+				"linkedServiceName": {
+					"referenceName": "weatherAzureDatabricksService",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "weatherfetch",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": "ingest_weather",
+					"method": "GET"
+				},
+				"linkedServiceName": {
+					"referenceName": "weatherfunctionlinkedservice",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-05-12T14:49:11Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

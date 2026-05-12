@@ -1,0 +1,20 @@
+{
+	"name": "weatherfunctionlinkedservice",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureFunction",
+		"typeProperties": {
+			"functionAppUrl": "https://andorweatherfetch-bkamdbeufvgzgnbn.westeurope-01.azurewebsites.net",
+			"authentication": "Anonymous",
+			"functionKey": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "andorkvfactoryservice",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "weather-function-key"
+			}
+		}
+	}
+}

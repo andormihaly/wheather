@@ -1,0 +1,15 @@
+{
+	"name": "andorweatherfactory",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Enabled",
+			"editable": true
+		}
+	},
+	"location": "westeurope",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "60c79477-72b6-4aa5-a946-bbda32d28e04",
+		"tenantId": "85525837-851d-4ad5-8799-9bd15a298ee8"
+	}
+}

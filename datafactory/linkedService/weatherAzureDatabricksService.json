@@ -1,0 +1,20 @@
+{
+	"name": "weatherAzureDatabricksService",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-7405611404204676.16.azuredatabricks.net",
+			"accessToken": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "andorkvfactoryservice",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "databricks-pat-token"
+			},
+			"existingClusterId": "0430-092047-ew62jyr6"
+		}
+	}
+}
