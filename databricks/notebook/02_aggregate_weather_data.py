@@ -34,6 +34,7 @@ daily_df = clean_df.withColumn(
 
 aggregated_df = daily_df.groupBy(
     "city",
+    "country",
     "date"
 ).agg(
     round(avg("temperature"), 2).alias("avg_temperature"),

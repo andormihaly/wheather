@@ -20,7 +20,8 @@ spark.conf.set(
 raw_path = f"wasbs://raw@"+storage_account_name+".blob.core.windows.net/"
 clean_path = f"wasbs://clean@{storage_account_name}.blob.core.windows.net/weather"
 gold_path = f"wasbs://gold@{storage_account_name}.blob.core.windows.net/weather"
-historical_path = f"wasbs://historical@{storage_account_name}.blob.core.windows.net/"
+historical_path = f"wasbs://historical@{storage_account_name}.blob.core.windows.net/weather_history.csv"
+city_country_path = f"wasbs://historical@{storage_account_name}.blob.core.windows.net/city_country.csv"
 
 # 4. Read
 try:
@@ -45,6 +46,16 @@ except Exception as e:
     print("Cant' read historical data from storage:", e)
     dbutils.notebook.exit("Storage Reading Issue. Execution is stopped!")
 
+historical_clean_df = historical_df.select(
+    col("location").alias("city"),
+    col("temp_celsius").cast("double").alias("temperature"),
+    to_timestamp(col("observed_date")).alias("observation_time")
+)
+city_country_df = (
+    spark.read
+    .option("header", "true")
+    .csv(city_country_path)
+)
 
 # 5. Output
 clean_df = df.select(
@@ -63,7 +74,15 @@ clean_df = clean_df.withColumn(
     to_timestamp(from_unixtime(col("observation_timestamp")))
 ).drop("observation_timestamp")
 
+unified_clean_df = clean_df.unionByName(historical_clean_df)
+
+enriched_clean_df = unified_clean_df.join(
+    city_country_df,
+    on="city",
+    how="left"
+)
+
 #clean_df.coalesce(1).write.mode("append").json(clean_path)
-clean_df.coalesce(1).write.mode("append").parquet(clean_path)
+enriched_clean_df.coalesce(1).write.mode("overwrite").parquet(clean_path)
 
 dbutils.notebook.exit("Clean notebook completed successfully")
