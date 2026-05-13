@@ -20,6 +20,7 @@ spark.conf.set(
 raw_path = f"wasbs://raw@"+storage_account_name+".blob.core.windows.net/"
 clean_path = f"wasbs://clean@{storage_account_name}.blob.core.windows.net/weather"
 gold_path = f"wasbs://gold@{storage_account_name}.blob.core.windows.net/weather"
+historical_path = f"wasbs://historical@{storage_account_name}.blob.core.windows.net/"
 
 # 4. Read
 try:
@@ -33,6 +34,17 @@ try:
 except Exception as e:
     print("Cant' read data from storage:", e)
     dbutils.notebook.exit("Storage Reading Issue. Execution is stopped!")
+
+try: 
+    historical_df = (
+        spark.read
+        .option("header", "true")
+        .csv(historical_path)
+    )
+except Exception as e:
+    print("Cant' read historical data from storage:", e)
+    dbutils.notebook.exit("Storage Reading Issue. Execution is stopped!")
+
 
 # 5. Output
 clean_df = df.select(
