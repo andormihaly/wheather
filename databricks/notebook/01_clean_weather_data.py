@@ -2,7 +2,9 @@
 from pyspark.sql.functions import col
 from pyspark.sql.functions import from_unixtime, to_timestamp, to_date
 from pyspark.sql.functions import avg, min, max, round, count, abs
+from pyspark.sql.functions import current_date
 
+processing_date = current_date()
 storage_account_name = "andorswheatherstorage"
 
 # 1. Key Vault
@@ -82,7 +84,19 @@ enriched_clean_df = unified_clean_df.join(
     how="left"
 )
 
-#clean_df.coalesce(1).write.mode("append").json(clean_path)
-enriched_clean_df.coalesce(1).write.mode("overwrite").parquet(clean_path)
+partitioned_clean_df = enriched_clean_df.withColumn(
+    "date",
+    to_date(col("observation_time"))
+)
+
+incremental_clean_df = partitioned_clean_df.filter(
+    col("date") == processing_date
+)
+
+incremental_clean_df = partitioned_clean_df.filter(
+    col("date") == processing_date
+)
+incremental_clean_df = incremental_clean_df.dropDuplicates()
+incremental_clean_df.write.mode("append").partitionBy("date").parquet(clean_path)
 
 dbutils.notebook.exit("Clean notebook completed successfully")

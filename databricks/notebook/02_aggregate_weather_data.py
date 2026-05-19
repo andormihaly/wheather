@@ -43,13 +43,13 @@ aggregated_df = daily_df.groupBy(
     count("*").alias("measurement_count")
 )
 
-aggregated_df.write.mode("overwrite").parquet(gold_path)
+aggregated_df.write.mode("append").partitionBy("date").parquet(gold_path)
 
 temperature_variation_df = aggregated_df.withColumn(
     "temperature_variation",
     round(abs(col("max_temperature") - col("min_temperature")), 2)
 )
 
-temperature_variation_df.write.mode("overwrite").parquet(variation_gold_path)
+temperature_variation_df.write.mode("append").partitionBy("date").parquet(variation_gold_path)
 
 dbutils.notebook.exit("Aggregation notebook completed successfully")
