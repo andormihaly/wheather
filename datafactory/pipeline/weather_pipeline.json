@@ -37,7 +37,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"expression": {
-						"value": "@equals(activity('weatherfetch').output.Response.new_data, true)",
+						"value": "@equals(activity('weatherfetch').output.new_data, true)",
 						"type": "Expression"
 					},
 					"ifTrueActivities": [
