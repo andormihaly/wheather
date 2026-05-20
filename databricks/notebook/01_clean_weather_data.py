@@ -74,7 +74,6 @@ clean_df = df.select(
     col("dt").cast("long").alias("observation_timestamp")
 )
 
-print(clean_df.count())
 
 clean_df = clean_df.filter(
     col("city").isNotNull() &
@@ -82,7 +81,6 @@ clean_df = clean_df.filter(
     col("observation_timestamp").isNotNull()
 )
 
-print(clean_df.count())
 
 clean_df = clean_df.withColumn(
     "observation_time",

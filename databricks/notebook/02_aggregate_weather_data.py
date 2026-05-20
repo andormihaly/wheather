@@ -1,6 +1,8 @@
 # Databricks notebook source
 from pyspark.sql.functions import col, to_date, avg, min, max, round, count, abs
+from datetime import date
 
+processing_day = date.today().isoformat()
 storage_account_name = "andorswheatherstorage"
 
 try:
@@ -17,7 +19,8 @@ spark.conf.set(
     storage_account_key
 )
 
-clean_path = f"wasbs://clean@{storage_account_name}.blob.core.windows.net/weather"
+
+clean_path = f"wasbs://clean@{storage_account_name}.blob.core.windows.net/weather/date={processing_day}"
 gold_path = f"wasbs://gold@{storage_account_name}.blob.core.windows.net/weather"
 variation_gold_path = f"wasbs://gold@{storage_account_name}.blob.core.windows.net/weather_variation"
 
