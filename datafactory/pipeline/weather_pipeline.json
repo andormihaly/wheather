@@ -3,60 +3,6 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "clean_weather_data",
-				"type": "DatabricksNotebook",
-				"dependsOn": [
-					{
-						"activity": "weatherfetch",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/01_clean_weather_data"
-				},
-				"linkedServiceName": {
-					"referenceName": "weatherAzureDatabricksService",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
-				"name": "aggregate_weather_data",
-				"type": "DatabricksNotebook",
-				"dependsOn": [
-					{
-						"activity": "clean_weather_data",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/02_aggregate_weather_data"
-				},
-				"linkedServiceName": {
-					"referenceName": "weatherAzureDatabricksService",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
 				"name": "weatherfetch",
 				"type": "AzureFunctionActivity",
 				"dependsOn": [],
@@ -74,6 +20,94 @@
 				},
 				"linkedServiceName": {
 					"referenceName": "weatherfunctionlinkedservice",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "If Condition1",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "weatherfetch",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(activity('weatherfetch').output.Response.new_data, true)",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "clean_weather_data",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/01_clean_weather_data"
+							},
+							"linkedServiceName": {
+								"referenceName": "weatherAzureDatabricksService",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "aggregate_weather_data",
+							"type": "DatabricksNotebook",
+							"dependsOn": [
+								{
+									"activity": "clean_weather_data",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/02_aggregate_weather_data"
+							},
+							"linkedServiceName": {
+								"referenceName": "weatherAzureDatabricksService",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "clean_weather_data_copy1",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Users/andor_mihaly@yahoo.com/wheather/databricks/notebook/01_clean_weather_data"
+				},
+				"linkedServiceName": {
+					"referenceName": "weatherAzureDatabricksService",
 					"type": "LinkedServiceReference"
 				}
 			}
