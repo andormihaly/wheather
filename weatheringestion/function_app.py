@@ -46,32 +46,36 @@ def ingest_weather(req: func.HttpRequest) -> func.HttpResponse:
         "Prague"
     ]
 
-    for city in cities:
+    try:
+        for city in cities:
 
-        url = (
-            f"https://api.openweathermap.org/data/2.5/weather"
-            f"?q={city}&appid={API_KEY}&units=metric"
-        )
+            url = (
+                f"https://api.openweathermap.org/data/2.5/weather"
+                f"?q={city}&appid={API_KEY}&units=metric"
+            )
 
-        response = requests.get(url)
+            response = requests.get(url)
 
-        data = response.json()
+            data = response.json()
 
-        timestamp = datetime.now().strftime('%H-%M-%S')
+            timestamp = datetime.now().strftime('%H-%M-%S')
 
-        date_folder = datetime.now().strftime('%Y-%m-%d')
+            date_folder = datetime.now().strftime('%Y-%m-%d')
 
-        blob_name = (
-            f"{date_folder}/{city.lower()}_{timestamp}.json"
-        )
+            blob_name = (
+                f"{date_folder}/{city.lower()}_{timestamp}.json"
+            )
 
-        container_client.upload_blob(
-            name=blob_name,
-            data=json.dumps(data, indent=2),
-            overwrite=True
-        )
+            container_client.upload_blob(
+                name=blob_name,
+                data=json.dumps(data, indent=2),
+                overwrite=True
+            )
+    except Exception as e:
+        response = { "new_data": False, "message": "Weather data ingestion failed"}
+        return func.HttpResponse(json.dumps(response), mimetype="application/json", status_code=500)
 
-    return func.HttpResponse(
-        "Weather ingestion completed successfully.",
-        status_code=200
-    )
+
+    response = {"new_data": True,"message": "Weather data ingested successfully"}
+
+    return func.HttpResponse(json.dumps(response), mimetype="application/json", status_code=200)
