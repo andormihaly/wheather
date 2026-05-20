@@ -45,6 +45,7 @@ aggregated_df = daily_df.groupBy(
 
 aggregated_df.write.mode("append").partitionBy("date").parquet(gold_path)
 
+aggregated_df.display()
 temperature_variation_df = aggregated_df.withColumn(
     "temperature_variation",
     round(abs(col("max_temperature") - col("min_temperature")), 2)
